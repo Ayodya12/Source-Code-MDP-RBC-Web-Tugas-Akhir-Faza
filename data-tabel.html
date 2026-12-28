@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Tabel - PLTS Monitoring Faza</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script> tailwind.config = { darkMode: 'class', } </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body { background-color: #fcf0f7; background-image: radial-gradient(#f0d5e6 2px, transparent 2px); background-size: 30px 30px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; padding: 1rem; transition: background-color 0.4s; }
+        .dark body { background-color: #1a1a27; background-image: radial-gradient(#2d2d44 2px, transparent 2px); }
+        .app-container { background-color: #ffffff; box-shadow: 0 15px 50px rgba(219, 39, 119, 0.1); border-radius: 2rem; width: 100%; max-width: 1500px; height: 96vh; display: flex; overflow: hidden; transition: all 0.4s; }
+        .dark .app-container { background-color: #232334; box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4); }
+        .sidebar { width: 240px; background-color: #fdf8fb; padding: 2rem 1.5rem; display: flex; flex-direction: column; border-right: 1px solid #f3e5ee; z-index: 20; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .dark .sidebar { background-color: #232334; border-right: 1px solid #2d2d44; }
+        @media (min-width: 769px) { .sidebar.collapsed { margin-left: -240px; border-right: none; } }
+        .nav-item { display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1.25rem; border-radius: 1rem; color: #6b7280; font-weight: 600; font-size: 0.85rem; transition: all 0.3s ease; margin-bottom: 0.5rem; cursor: pointer; text-decoration: none; }
+        .dark .nav-item { color: #9ca3af; }
+        .nav-item:hover:not(.active) { color: #db2777; background: #fff0f7; transform: translateX(5px); }
+        .dark .nav-item:hover:not(.active) { color: #fbcfe8; background: #2a2a3e; }
+        .nav-item.active { background: linear-gradient(135deg, #f472b6, #db2777); color: white !important; box-shadow: 0 5px 15px rgba(219, 39, 119, 0.3); transform: scale(1.02); }
+        .main-content { flex: 1; padding: 2rem; overflow-y: auto; background-color: #ffffff; transition: all 0.4s; }
+        .dark .main-content { background-color: #232334; }
+        .right-panel { width: 320px; background-color: #fdf8fb; padding: 2rem; overflow-y: auto; border-left: 1px solid #f3e5ee; position: relative; }
+        .dark .right-panel { background-color: #232334; border-left: 1px solid #2d2d44; }
+        .n-card { background-color: #ffffff; border-radius: 1.25rem; padding: 1.25rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03); border: 1px solid #f8f0f5; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .n-card:hover { transform: translateY(-2px); box-shadow: 0 15px 30px rgba(236, 72, 153, 0.08); border-color: rgba(236, 72, 153, 0.2); }
+        .dark .n-card { background-color: #2a2a3e; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); border: 1px solid #33334d; }
+        .dark .n-card:hover { box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3); border-color: rgba(236, 72, 153, 0.3); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #fbcfe8; border-radius: 10px; } .dark ::-webkit-scrollbar-thumb { background: #3f3f5a; }
+        .text-main { color: #1f2937; transition: color 0.3s;} .dark .text-main { color: #f9fafb; }
+        .text-sub { color: #6b7280; transition: color 0.3s;} .dark .text-sub { color: #9ca3af; }
+        .icon-btn { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #6b7280; cursor: pointer; transition: all 0.3s ease; }
+        .icon-btn:hover { background: #fbcfe8; color: #db2777; transform: scale(1.1) translateY(-2px); }
+        .dark .icon-btn { color: #9ca3af; } .dark .icon-btn:hover { background: #3f3f5a; color: #ffffff; }
+        .dark table { color: #f7fafc; } .dark th { background-color: #33334d; color: #fbcfe8; border-color: #4a4a6a; } .dark tr { border-color: #33334d; }
+        .soft-input { background-color: #fdf8fb; border: 1px solid #f3e5ee; color: #1f2937; transition: all 0.3s; }
+        .soft-input:focus { border-color: #ec4899; box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.2); outline: none; }
+        .dark .soft-input { background-color: #232334; border-color: #33334d; color: #f9fafb; } .dark .soft-input:focus { border-color: #f472b6; box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.2); }
+        @media (max-width: 1024px) { .right-panel { display: none; } }
+        @media (max-width: 768px) { .sidebar { position: absolute; left: -100%; transition: 0.4s; height: 100%; box-shadow: 10px 0 30px rgba(0,0,0,0.1); z-index: 50;} .sidebar.active { left: 0; } }
+    </style>
+</head>
+<body>
+    <div class="app-container relative">
+        <aside id="sidebar" class="sidebar">
+            <div class="flex items-center gap-3 mb-8 px-2 overflow-hidden hover:scale-105 transition-transform duration-300 cursor-pointer">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-pink-50 dark:bg-[#33334d]">
+                    <img src="https://cdn-icons-png.flaticon.com/512/4114/4114970.png" alt="Logo PLTS" class="w-7 h-7">
+                </div>
+                <h1 class="font-black text-lg text-main whitespace-nowrap">PLTS<span class="text-pink-500">Faza</span></h1>
+                <button id="close-sidebar" class="md:hidden ml-auto icon-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <nav class="flex flex-col gap-1 mb-auto mt-4">
+                <a href="index.html" class="nav-item"><i class="fas fa-border-all w-5 text-center"></i> <span>Monitoring</span></a>
+                <a href="data-tabel.html" class="nav-item active"><i class="fas fa-list-ul w-5 text-center"></i> <span>Data Tabel</span></a>
+                <a href="maintenance.html" class="nav-item"><i class="fas fa-solar-panel w-5 text-center"></i> <span>Shading & Maint.</span></a>
+            </nav>
+            <div class="bg-gradient-to-b from-pink-500 to-purple-600 rounded-2xl p-5 text-white relative overflow-hidden mt-8 shadow-lg transition-transform duration-300 hover:-translate-y-2 hover:shadow-2xl hover:scale-105 cursor-default">
+                <h3 class="font-black text-lg mb-1">Koneksi</h3>
+                <p class="text-[10px] opacity-80 mb-3 w-2/3">Hubungan perangkat dengan Firebase</p>
+                <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full">
+                    <span id="live-indicator-dot" class="w-2 h-2 rounded-full bg-red-400"></span>
+                    <span id="status-perangkat" class="text-xs font-black tracking-wider text-white">OFFLINE</span>
+                </div>
+                <i class="fas fa-satellite-dish absolute -bottom-4 -right-4 text-7xl opacity-20 transform -rotate-12"></i>
+            </div>
+        </aside>
+
+        <main class="main-content flex flex-col">
+            <header class="flex justify-between items-center mb-6 flex-shrink-0">
+                <div class="flex items-center gap-4">
+                    <button id="open-sidebar" class="icon-btn bg-gray-50 dark:bg-[#2a2a3e]"><i class="fas fa-bars"></i></button>
+                    <div>
+                        <h2 class="text-xl font-black text-main">Database Real-time</h2>
+                        <p class="text-[10px] font-bold text-sub uppercase tracking-widest">Perekaman Histori Sensor & Lingkungan</p>
+                    </div>
+                </div>
+                <div class="bg-pink-50 dark:bg-[#2a2a3e] rounded-full px-4 py-2 flex items-center gap-3 border border-pink-100 dark:border-[#33334d]">
+                    <i class="fas fa-database text-pink-500 text-xs animate-pulse"></i>
+                    <span id="last-update" class="text-xs font-bold text-pink-600 dark:text-pink-400">Sinkronisasi Aktif</span>
+                </div>
+            </header>
+
+            <div class="n-card mb-6 flex-shrink-0">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                        <div class="relative w-full sm:w-64">
+                            <i class="fas fa-search absolute left-4 top-3 text-pink-400 text-sm"></i>
+                            <input type="text" id="searchInput" placeholder="Cari data / kondisi PV..." class="soft-input w-full pl-10 pr-4 py-2.5 rounded-xl text-sm font-medium">
+                        </div>
+                        <div class="relative w-full sm:w-48">
+                            <input type="date" id="dateFilter" class="soft-input w-full px-4 py-2.5 rounded-xl text-sm font-medium">
+                        </div>
+                    </div>
+                    <div class="flex gap-2 w-full md:w-auto justify-end">
+                        <button id="refreshBtn" class="bg-gray-50 dark:bg-[#33334d] text-gray-600 dark:text-gray-300 hover:text-pink-500 hover:bg-pink-50 dark:hover:text-pink-400 dark:hover:bg-[#3f3f5a] transition-all px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 hover:scale-105 group">
+                            <i class="fas fa-sync-alt group-active:animate-spin"></i> Refresh
+                        </button>
+                        <button id="exportBtn" class="bg-pink-50 dark:bg-[#33334d] text-pink-600 dark:text-pink-400 hover:bg-pink-500 hover:text-white transition-all px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 hover:scale-105">
+                            <i class="fas fa-download"></i> CSV Sensor
+                        </button>
+                        <button id="clearDataBtn" class="bg-red-50 dark:bg-red-900/20 text-red-500 hover:bg-red-500 hover:text-white border border-transparent hover:border-red-600 transition-all px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 hover:scale-105">
+                            <i class="fas fa-trash"></i> Bersihkan
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABEL 1: DATA SENSOR KELISTRIKAN & DETEKSI LINGKUNGAN PV -->
+            <div class="n-card flex flex-col p-0 overflow-hidden mb-6 flex-shrink-0 relative">
+                <div class="overflow-x-auto flex-1">
+                    <table class="min-w-full table-auto text-sm text-left">
+                        <thead class="bg-pink-50 dark:bg-[#33334d] border-b border-pink-100 dark:border-[#4a4a6a]">
+                            <tr class="uppercase text-[10px] font-black text-pink-600 dark:text-pink-400 tracking-wider text-center whitespace-nowrap">
+                                <th class="px-4 py-4 text-left">Waktu Record</th>
+                                <th class="px-3 py-4">Kondisi PV</th>
+                                <th class="px-3 py-4">Iradiasi (W/m²)</th>
+                                <th class="px-3 py-4">T Panel (°C)</th>
+                                <th class="px-3 py-4"><i class="fas fa-solar-panel text-pink-500 mr-1"></i> V PV (V)</th>
+                                <th class="px-3 py-4"><i class="fas fa-wave-square text-pink-500 mr-1"></i> I PV (A)</th>
+                                <th class="px-3 py-4"><i class="fas fa-sun text-pink-500 mr-1"></i> P PV (W)</th>
+                                <th class="px-3 py-4">P Potensi (W)</th>
+                                <th class="px-3 py-4">P Efektif (W)</th>
+                                <th class="px-3 py-4"><i class="fas fa-bolt text-amber-500 mr-1"></i> V Bat (V)</th>
+                                <th class="px-3 py-4"><i class="fas fa-wave-square text-blue-500 mr-1"></i> I Bat (A)</th>
+                                <th class="px-3 py-4"><i class="fas fa-plug text-purple-500 mr-1"></i> P Bat (W)</th>
+                                <th class="px-3 py-4"><i class="fas fa-battery-half text-green-500 mr-1"></i> SOC (%)</th>
+                                <th class="px-3 py-4"><i class="fas fa-thermometer-half text-red-500 mr-1"></i> T Bat (°C)</th>
+                                <th class="px-3 py-4">V Beban (V)</th>
+                                <th class="px-3 py-4">I Beban (A)</th>
+                                <th class="px-3 py-4">P Beban (W)</th>
+                                <th class="px-3 py-4">PF Beban</th>
+                                <th class="px-3 py-4">E PV (Wh)</th>
+                                <th class="px-3 py-4">E Bat (Wh)</th>
+                                <th class="px-3 py-4">E Bbn (Wh)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table-body" class="text-main font-medium divide-y divide-gray-50 dark:divide-[#33334d]"></tbody>
+                    </table>
+                </div>
+                <div class="p-4 bg-gray-50 dark:bg-[#232334] flex items-center justify-between mt-auto border-t border-gray-100 dark:border-[#33334d]">
+                    <span class="text-xs font-bold text-sub">Tabel Data Sensor PLTS & Deteksi Throttling/Shading</span>
+                    <div class="flex items-center gap-3">
+                        <button id="prevPageBtn" class="w-8 h-8 rounded-full bg-white dark:bg-[#33334d] text-sub shadow hover:text-pink-500 transition-colors flex items-center justify-center hover:scale-110"><i class="fas fa-chevron-left text-xs"></i></button>
+                        <span id="pageInfo" class="text-xs font-bold text-main">Hal 1 / 1</span>
+                        <button id="nextPageBtn" class="w-8 h-8 rounded-full bg-white dark:bg-[#33334d] text-sub shadow hover:text-pink-500 transition-colors flex items-center justify-center hover:scale-110"><i class="fas fa-chevron-right text-xs"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABEL 2: DATABASE RIWAYAT KEPUTUSAN MDP & RBC -->
+            <div class="n-card flex flex-col p-0 overflow-hidden mb-6 flex-shrink-0 relative">
+                <div class="p-4 border-b border-gray-50 dark:border-[#33334d]">
+                    <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-4">
+                        <h3 class="font-black text-sm text-main"><i class="fas fa-history text-purple-500 mr-2"></i> Database Riwayat Keputusan MDP & RBC</h3>
+                        <div class="flex gap-2">
+                            <button id="exportFuzzyBtn" class="bg-purple-50 dark:bg-[#33334d] text-purple-600 dark:text-purple-400 hover:bg-purple-500 hover:text-white transition-all px-3 py-2 rounded-lg text-[10px] font-bold flex items-center gap-1 hover:scale-105">
+                                <i class="fas fa-download"></i> CSV Keputusan
+                            </button>
+                            <button id="clearFuzzyBtn" class="bg-red-50 dark:bg-red-900/20 text-red-500 hover:bg-red-500 hover:text-white border border-transparent hover:border-red-600 transition-all px-3 py-2 rounded-lg text-[10px] font-bold flex items-center gap-1 hover:scale-105">
+                                <i class="fas fa-trash"></i> Bersihkan
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative w-full sm:w-64">
+                            <i class="fas fa-search absolute left-4 top-2.5 text-purple-400 text-xs"></i>
+                            <input type="text" id="searchFuzzyInput" placeholder="Cari state / action / kondisi..." class="soft-input w-full pl-9 pr-3 py-2 rounded-lg text-xs font-medium">
+                        </div>
+                        <div class="relative w-full sm:w-48">
+                            <input type="date" id="dateFuzzyFilter" class="soft-input w-full px-3 py-2 rounded-lg text-xs font-medium">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto flex-1">
+                    <table class="min-w-full table-auto text-sm text-left">
+                        <thead class="bg-purple-50 dark:bg-[#33334d] border-b border-purple-100 dark:border-[#4a4a6a]">
+                            <tr class="uppercase text-[9px] font-black text-purple-600 dark:text-purple-400 tracking-wider text-center whitespace-nowrap">
+                                <th class="px-4 py-3 text-left">Waktu Record</th>
+                                <th class="px-3 py-3">State Aktual (MDP / RBC)</th>
+                                <th class="px-3 py-3">Sistem & Kondisi PV</th>
+                                <th class="px-3 py-3">Keputusan Action</th>
+                                <th class="px-3 py-3">Detail Lingkungan & Pemicu</th>
+                                <th class="px-2 py-3">R1</th>
+                                <th class="px-2 py-3">R2</th>
+                                <th class="px-2 py-3">R3</th>
+                                <th class="px-2 py-3">R4</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fuzzy-table-body" class="text-main font-medium divide-y divide-gray-50 dark:divide-[#33334d]"></tbody>
+                    </table>
+                </div>
+                <div class="p-3 bg-gray-50 dark:bg-[#232334] flex items-center justify-between mt-auto border-t border-gray-100 dark:border-[#33334d]">
+                    <span class="text-[10px] font-bold text-sub">Tabel Histori Keputusan Kontrol & Relay</span>
+                    <div class="flex items-center gap-3">
+                        <button id="prevFuzzyPageBtn" class="w-6 h-6 rounded-full bg-white dark:bg-[#33334d] text-sub shadow hover:text-purple-500 transition-colors flex items-center justify-center hover:scale-110"><i class="fas fa-chevron-left text-[10px]"></i></button>
+                        <span id="fuzzyPageInfo" class="text-[10px] font-bold text-main">Hal 1 / 1</span>
+                        <button id="nextFuzzyPageBtn" class="w-6 h-6 rounded-full bg-white dark:bg-[#33334d] text-sub shadow hover:text-purple-500 transition-colors flex items-center justify-center hover:scale-110"><i class="fas fa-chevron-right text-[10px]"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EMBED GOOGLE SPREADSHEET PERMANEN -->
+            <div class="n-card p-0 overflow-hidden mt-4 flex-shrink-0">
+                <div class="bg-purple-50 dark:bg-[#33334d] p-3 border-b border-purple-100 dark:border-[#4a4a6a]">
+                    <h3 class="font-black text-xs text-purple-600 dark:text-purple-400 uppercase tracking-widest pl-2"><i class="fas fa-cloud-upload-alt mr-2"></i>Database Google Spreadsheet (Permanen)</h3>
+                </div>
+                <iframe id="google-sheet-iframe" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vSXb5qMXoVG_MDd0_9jVi5YxERKs2J7jU6Rsh2FZxzBp9YnaMiF14_76SW1E3rrd8p_-8qIaMk9SE1L/pubhtml?widget=true&amp;headers=false" width="100%" height="400" frameborder="0" class="w-full h-[400px]"></iframe>
+            </div>
+        </main>
+
+        <aside class="right-panel">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="font-black text-sm text-main">My profile</h3>
+                <div class="flex gap-2 relative">
+                    <button id="theme-toggle" class="icon-btn"><i class="fas fa-moon" id="theme-icon"></i></button>
+                    <div class="relative">
+                        <button id="notif-btn" class="icon-btn relative">
+                            <i class="fas fa-bell"></i>
+                            <span id="notif-badge" class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white dark:border-[#232334] hidden animate-pulse"></span>
+                        </button>
+                        <div id="notif-panel" class="absolute right-0 mt-3 w-72 bg-white dark:bg-[#2a2a3e] rounded-2xl shadow-2xl border border-pink-100 dark:border-[#33334d] hidden flex-col z-[100] transform origin-top-right transition-all duration-300 scale-95 opacity-0">
+                            <div class="p-4 border-b border-gray-50 dark:border-[#33334d] flex justify-between items-center">
+                                <h4 class="font-black text-sm text-main">Notifikasi</h4>
+                                <button id="clear-notif" class="text-[10px] text-pink-500 font-bold hover:underline">Bersihkan</button>
+                            </div>
+                            <div id="notif-list" class="max-h-64 overflow-y-auto p-2 flex flex-col gap-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="n-card mb-6">
+                <div class="flex flex-col items-center gap-3 text-center">
+                    <div class="w-20 h-20 rounded-full border-2 border-pink-500 p-1 flex-shrink-0 transition-colors duration-400">
+                        <img src="https://cdn-icons-png.flaticon.com/512/9702/9702934.png" alt="Avatar" class="w-full h-full rounded-full bg-pink-50 object-cover hover:scale-110 transition-transform duration-300">
+                    </div>
+                    <div class="w-full">
+                        <h4 id="greeting-text" class="font-black text-sm text-main mb-1">Loading...</h4>
+                        <p class="text-[10px] text-sub leading-tight px-2 mt-1">Semoga sistem kelistrikan hari ini berjalan lancar! Semangat Tugas Akhir!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="n-card p-4 mb-6 shadow-sm border-pink-100 dark:border-[#33334d]">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 id="calendar-month-year" class="font-black text-sm text-main">Bulan Tahun</h3>
+                    <div class="flex gap-2">
+                        <button id="prev-month" class="text-sub hover:text-pink-500 transition-colors bg-gray-50 dark:bg-[#33334d] px-2 py-1 rounded-full"><i class="fas fa-chevron-left text-xs"></i></button>
+                        <button id="next-month" class="text-sub hover:text-pink-500 transition-colors bg-gray-50 dark:bg-[#33334d] px-2 py-1 rounded-full"><i class="fas fa-chevron-right text-xs"></i></button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center mb-2">
+                    <div class="text-[9px] font-bold text-sub">Sen</div><div class="text-[9px] font-bold text-sub">Sel</div><div class="text-[9px] font-bold text-sub">Rab</div><div class="text-[9px] font-bold text-sub">Kam</div><div class="text-[9px] font-bold text-sub">Jum</div><div class="text-[9px] font-bold text-sub">Sab</div><div class="text-[9px] font-bold text-sub">Min</div>
+                </div>
+                <div id="calendar-dates" class="grid grid-cols-7 gap-1 text-center text-xs text-main font-semibold"></div>
+            </div>
+
+            <div class="n-card p-5 text-center shadow-lg border-pink-100 dark:border-[#33334d] cursor-default">
+                <p class="text-[10px] font-bold text-sub uppercase tracking-widest mb-3">Waktu Saat Ini</p>
+                <div class="flex justify-center items-center gap-2 mb-2">
+                    <i class="far fa-calendar-alt text-pink-500 text-sm"></i>
+                    <h4 id="current-date" class="font-black text-xs text-main">-- --- ----</h4>
+                </div>
+                <h2 id="current-time" class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-600 tracking-wider">--:--:--</h2>
+            </div>
+        </aside>
+
+        <!-- MODAL HAPUS DATA SENSOR -->
+        <div id="deleteModal" class="fixed inset-0 bg-black/40 z-[100] hidden flex items-center justify-center backdrop-blur-sm transition-opacity duration-300">
+            <div class="bg-white dark:bg-[#2a2a3e] rounded-3xl p-6 md:p-8 max-w-sm w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300 border border-pink-100 dark:border-[#33334d]" id="deleteModalContent">
+                <div class="w-16 h-16 rounded-full bg-red-50 dark:bg-red-900/30 text-red-500 flex items-center justify-center text-3xl mx-auto mb-4 border border-red-100 dark:border-red-800 shadow-inner"><i class="fas fa-exclamation-triangle"></i></div>
+                <h3 class="text-xl font-black text-center text-main mb-2">Bersihkan Data Sensor?</h3>
+                <p class="text-xs text-center text-sub mb-6 leading-relaxed px-2">Apakah kamu yakin ingin menghapus seluruh rekaman data SENSOR lokal dari memori browser ini?</p>
+                <div class="flex gap-3 justify-center">
+                    <button id="cancelDeleteBtn" class="px-5 py-3 rounded-xl font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 dark:text-gray-300 dark:bg-[#33334d] dark:hover:bg-[#3f3f5a] transition-all w-full hover:scale-105">Batal</button>
+                    <button id="confirmDeleteBtn" class="px-5 py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 transition-all w-full shadow-lg shadow-red-500/30 hover:scale-105 hover:shadow-red-500/50">Ya, Hapus!</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL HAPUS DATA KEPUTUSAN MDP/RBC -->
+        <div id="deleteFuzzyModal" class="fixed inset-0 bg-black/40 z-[100] hidden flex items-center justify-center backdrop-blur-sm transition-opacity duration-300">
+            <div class="bg-white dark:bg-[#2a2a3e] rounded-3xl p-6 md:p-8 max-w-sm w-full mx-4 shadow-2xl transform scale-95 transition-transform duration-300 border border-purple-100 dark:border-[#33334d]" id="deleteFuzzyModalContent">
+                <div class="w-16 h-16 rounded-full bg-red-50 dark:bg-red-900/30 text-red-500 flex items-center justify-center text-3xl mx-auto mb-4 border border-red-100 dark:border-red-800 shadow-inner"><i class="fas fa-trash-alt"></i></div>
+                <h3 class="text-xl font-black text-center text-main mb-2">Bersihkan Riwayat Keputusan?</h3>
+                <p class="text-xs text-center text-sub mb-6 leading-relaxed px-2">Apakah kamu yakin ingin menghapus seluruh rekaman riwayat keputusan MDP/RBC lokal dari memori browser ini?</p>
+                <div class="flex gap-3 justify-center">
+                    <button id="cancelFuzzyDeleteBtn" class="px-5 py-3 rounded-xl font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 dark:text-gray-300 dark:bg-[#33334d] dark:hover:bg-[#3f3f5a] transition-all w-full hover:scale-105">Batal</button>
+                    <button id="confirmFuzzyDeleteBtn" class="px-5 py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 transition-all w-full shadow-lg shadow-red-500/30 hover:scale-105 hover:shadow-red-500/50">Ya, Hapus!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC_SAn7oNZx4okzbl3GXPFQ5qldq1U2SwE",
+            authDomain: "test-web-ta-e92b2.firebaseapp.com",
+            databaseURL: "https://test-web-ta-e92b2-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "test-web-ta-e92b2",
+            storageBucket: "test-web-ta-e92b2.firebasestorage.app",
+            messagingSenderId: "1013812628727",
+            appId: "1:1013812628727:web:d3c93053022c9cf1c8d7f2",
+            measurementId: "G-XYCQ2FKV03"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const sensorRef = ref(db, 'monitoring');
+
+        // SINKRONISASI OTOMATIS DARI CLOUD & SPREADSHEET (/riwayat_sensor)
+        // Menjamin HP dan Laptop selalu menampilkan histori lengkap yang 100% sama!
+        onValue(ref(db, 'riwayat_sensor'), (snap) => {
+            if (!snap.exists()) return;
+            const cloudObj = snap.val();
+            const listSensor = [];
+            const listFuzzy = [];
+
+            Object.values(cloudObj).forEach(data => {
+                const formattedTime = data.waktu_update || data.time;
+                if (!formattedTime) return;
+                const status_pv = data.status_pv_kondisi || "Normal";
+                const iradiasi = parseFloat(data.iradiasi || 0).toFixed(1);
+                const suhu_panel = parseFloat(data.suhu_panel || 0).toFixed(1);
+
+                listSensor.push({
+                    time: formattedTime,
+                    status_pv,
+                    iradiasi,
+                    suhu_panel,
+                    pv_v: parseFloat(data.pv_tegangan || 0).toFixed(2),
+                    pv_i: parseFloat(data.pv_arus || 0).toFixed(2),
+                    pv_p: parseFloat(data.pv_daya || 0).toFixed(2),
+                    pv_p_pot: parseFloat(data.pv_daya_potensi || data.pv_daya || 0).toFixed(1),
+                    pv_p_eff: parseFloat(data.pv_daya_efektif || data.pv_daya || 0).toFixed(1),
+                    pv_e: parseFloat(data.pv_energi || 0).toFixed(2),
+                    bat_v: parseFloat(data.bat_tegangan || 0).toFixed(2),
+                    bat_i: parseFloat(data.bat_arus || 0).toFixed(2),
+                    bat_p: parseFloat(data.bat_daya || 0).toFixed(2),
+                    bat_e: parseFloat(data.bat_energi || 0).toFixed(2),
+                    soc: parseFloat(data.bat_soc || 0).toFixed(2),
+                    suhu: parseFloat(data.suhu_baterai || 0).toFixed(2),
+                    beban_v: parseFloat(data.beban_tegangan || 0).toFixed(2),
+                    beban_i: parseFloat(data.beban_arus || 0).toFixed(2),
+                    beban_p: parseFloat(data.beban_daya || 0).toFixed(2),
+                    beban_e: parseFloat(data.beban_energi || 0).toFixed(2),
+                    beban_pf: parseFloat(data.beban_pf || 0).toFixed(2),
+                    keterangan: data.keterangan || "-"
+                });
+
+                const tipeSistem = data.tipe_sistem || "MDP";
+                listFuzzy.push({
+                    time: formattedTime,
+                    rule: data.mdp_state_aktual || data.rbc_state || "-",
+                    mode: `${tipeSistem} (${status_pv})`,
+                    level: data.action_terkini || data.mdp_action_aktual || data.rbc_action || "-",
+                    action: `G: ${iradiasi} W/m² | Tpanel: ${suhu_panel}°C | ${data.keterangan || "-"}`,
+                    r1: (data.relay1_status == "ON" || data.relay1_status == "1" || data.relay1_status == true) ? "ON" : "OFF",
+                    r2: (data.relay2_status == "ON" || data.relay2_status == "1" || data.relay2_status == true) ? "ON" : "OFF",
+                    r3: (data.relay3_status == "ON" || data.relay3_status == "1" || data.relay3_status == true) ? "ON" : "OFF",
+                    r4: (data.relay4_status == "ON" || data.relay4_status == "1" || data.relay4_status == true) ? "ON" : "OFF"
+                });
+            });
+
+            listSensor.sort((a, b) => String(b.time).localeCompare(String(a.time)));
+            listFuzzy.sort((a, b) => String(b.time).localeCompare(String(a.time)));
+
+            dataHistory = listSensor;
+            fuzzyHistory = listFuzzy;
+            localStorage.setItem('pltsDataHistory', JSON.stringify(dataHistory));
+            localStorage.setItem('pltsFuzzyHistory', JSON.stringify(fuzzyHistory));
+
+            if (typeof updateTable === 'function') updateTable();
+            if (typeof updateFuzzyTable === 'function') updateFuzzyTable();
+            if (typeof renderAllUI === 'function') renderAllUI();
+        });
+        
+        function getExactTime() {
+            let d = new Date();
+            return d.getFullYear() + "-" + 
+                   String(d.getMonth() + 1).padStart(2, '0') + "-" + 
+                   String(d.getDate()).padStart(2, '0') + " " + 
+                   String(d.getHours()).padStart(2, '0') + ":" + 
+                   String(d.getMinutes()).padStart(2, '0') + ":" + 
+                   String(d.getSeconds()).padStart(2, '0');
+        }
+
+        // [TEMA DARK MODE]
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark'); themeIcon.className = 'fas fa-sun';
+        }
+        themeToggleBtn.addEventListener('click', function() {
+            document.documentElement.classList.toggle('dark');
+            themeIcon.className = document.documentElement.classList.contains('dark') ? 'fas fa-sun' : 'fas fa-moon';
+        });
+
+        // [WAKTU & KALENDER]
+        function updateTimeAndGreeting() {
+            const now = new Date(); const hour = now.getHours(); let greeting = 'Good evening';
+            if (hour >= 5 && hour < 12) greeting = 'Good morning'; else if (hour >= 12 && hour < 18) greeting = 'Good afternoon'; else if (hour >= 18 && hour <= 23) greeting = 'Good evening'; else greeting = 'Good night';
+            document.getElementById('greeting-text').innerText = `${greeting}, Faza`;
+            document.getElementById('current-time').innerText = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/\./g, ':');
+            document.getElementById('current-date').innerText = now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }
+        setInterval(updateTimeAndGreeting, 1000); updateTimeAndGreeting();
+
+        const calendarDates = document.getElementById('calendar-dates'); const monthYearText = document.getElementById('calendar-month-year'); let currentCalDate = new Date();
+        function renderCalendar() {
+            const year = currentCalDate.getFullYear(); const month = currentCalDate.getMonth(); const today = new Date();
+            const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            monthYearText.innerText = `${monthNames[month]} ${year}`;
+            let startDay = new Date(year, month, 1).getDay(); startDay = startDay === 0 ? 6 : startDay - 1;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            calendarDates.innerHTML = ""; 
+            for (let i = 0; i < startDay; i++) { const d = document.createElement('div'); d.className="p-1"; calendarDates.appendChild(d); }
+            for (let i = 1; i <= daysInMonth; i++) {
+                const d = document.createElement('div'); d.innerText = i; d.className = "py-1.5 rounded-full flex items-center justify-center cursor-pointer transition-colors hover:bg-pink-100 dark:hover:bg-[#33334d]";
+                if (i === today.getDate() && month === today.getMonth() && year === today.getFullYear()) d.className += " bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-md font-black hover:opacity-90 transform scale-110";
+                calendarDates.appendChild(d);
+            }
+        }
+        document.getElementById('prev-month').addEventListener('click', () => { currentCalDate.setMonth(currentCalDate.getMonth() - 1); renderCalendar(); });
+        document.getElementById('next-month').addEventListener('click', () => { currentCalDate.setMonth(currentCalDate.getMonth() + 1); renderCalendar(); });
+        renderCalendar(); 
+
+        // [SIDEBAR & NOTIFIKASI]
+        const sidebar = document.getElementById('sidebar');
+        document.getElementById('open-sidebar').addEventListener('click', () => { window.innerWidth <= 768 ? sidebar.classList.add('active') : sidebar.classList.toggle('collapsed'); });
+        document.getElementById('close-sidebar').addEventListener('click', () => { sidebar.classList.remove('active'); });
+
+        const notifBtn = document.getElementById('notif-btn'); const notifPanel = document.getElementById('notif-panel'); const notifBadge = document.getElementById('notif-badge'); const notifList = document.getElementById('notif-list');
+        let notifications = JSON.parse(localStorage.getItem('pltsNotifs')) || []; 
+        let notifCooldowns = { offline: 0, online: 0, soc: 0, temp: 0, shading: 0, maintenance: 0 }; 
+        const COOLDOWN_TIME = 5 * 60 * 1000; 
+        function renderNotifs() {
+            notifList.innerHTML = "";
+            if(notifications.length === 0) { notifList.innerHTML = `<p class="text-[10px] text-center text-sub py-4">Belum ada notifikasi.</p>`; notifBadge.classList.add('hidden'); return; }
+            if(notifications.some(n => !n.read)) notifBadge.classList.remove('hidden'); else notifBadge.classList.add('hidden');
+            notifications.forEach((n) => {
+                const bgClass = n.read ? 'bg-transparent' : 'bg-pink-50 dark:bg-pink-900/10';
+                notifList.innerHTML += `<div class="p-3 rounded-xl border border-gray-50 dark:border-[#33334d] flex items-start gap-3 ${bgClass} transition-colors"><div class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs text-white ${n.colorBg}"><i class="${n.icon}"></i></div><div><p class="text-xs font-bold text-main leading-tight mb-0.5">${n.title}</p><p class="text-[9px] text-sub">${n.msg}</p><p class="text-[8px] text-gray-400 mt-1">${n.time}</p></div></div>`;
+            });
+        }
+        function addNotification(type, title, msg, icon, colorBg) {
+            const now = Date.now(); if (now - (notifCooldowns[type] || 0) < COOLDOWN_TIME) return; 
+            notifCooldowns[type] = now; notifications.unshift({ type, title, msg, icon, colorBg, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), read: false });
+            if(notifications.length > 25) notifications.pop(); localStorage.setItem('pltsNotifs', JSON.stringify(notifications)); renderNotifs();
+        }
+        notifBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if(notifPanel.classList.contains('hidden')) {
+                notifPanel.classList.remove('hidden'); setTimeout(() => { notifPanel.classList.remove('scale-95', 'opacity-0'); notifPanel.classList.add('scale-100', 'opacity-100'); }, 10);
+                notifications.forEach(n => n.read = true); localStorage.setItem('pltsNotifs', JSON.stringify(notifications)); renderNotifs();
+            } else {
+                notifPanel.classList.remove('scale-100', 'opacity-100'); notifPanel.classList.add('scale-95', 'opacity-0'); setTimeout(() => notifPanel.classList.add('hidden'), 300);
+            }
+        });
+        document.addEventListener('click', (e) => {
+            if(!notifBtn.contains(e.target) && !notifPanel.contains(e.target)) {
+                notifPanel.classList.remove('scale-100', 'opacity-100'); notifPanel.classList.add('scale-95', 'opacity-0'); setTimeout(() => notifPanel.classList.add('hidden'), 300);
+            }
+        });
+        document.getElementById('clear-notif').addEventListener('click', () => { notifications = []; localStorage.removeItem('pltsNotifs'); renderNotifs(); });
+        renderNotifs();
+
+        // [DATA & TABEL WEB (BEBAS BUG OVERWRITE 15 OKTOBER)]
+        let dataHistory = JSON.parse(localStorage.getItem('pltsDataHistory')) || [];
+        let fuzzyHistory = JSON.parse(localStorage.getItem('pltsFuzzyHistory')) || [];
+        let maintHistory = JSON.parse(localStorage.getItem('pltsMaintenanceHistory')) || [];
+        let shadingStreak = parseInt(localStorage.getItem('pltsShadingStreak') || '0');
+
+        // Bersihkan otomatis jika masih ada sisa data 2026-10-14 / 2026-10-15 dari node /history lama
+        if (dataHistory.length > 0 && dataHistory[0].time && dataHistory[0].time.startsWith("2026-10-15 15:43:24")) {
+            dataHistory = dataHistory.filter(r => !r.time.startsWith("2026-10-14") && !r.time.startsWith("2026-10-15"));
+            fuzzyHistory = fuzzyHistory.filter(r => !r.time.startsWith("2026-10-14") && !r.time.startsWith("2026-10-15"));
+            localStorage.setItem('pltsDataHistory', JSON.stringify(dataHistory));
+            localStorage.setItem('pltsFuzzyHistory', JSON.stringify(fuzzyHistory));
+        }
+
+        let currentPage = 1; 
+        let currentFuzzyPage = 1; 
+        const rowsPerPage = 10; 
+        
+        let isDeviceOnline = false; 
+        let lastBeatValue = null; 
+        let isFirstBeatCheck = true;
+        let lastBeatTimeLocal = 0; 
+        let lastKnownData = null; 
+
+        function getBadgeKondisiPV(statusPV) {
+            const st = String(statusPV || "Normal");
+            if (st.includes("Shading")) {
+                return `<span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400">${st}</span>`;
+            } else if (st.includes("Throttling")) {
+                return `<span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400">${st}</span>`;
+            }
+            return `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400">${st}</span>`;
+        }
+
+        function updateTable() {
+            const tbody = document.getElementById('data-table-body');
+            if(!tbody) return;
+            const searchVal = document.getElementById('searchInput').value.toLowerCase(); 
+            const dateVal = document.getElementById('dateFilter').value; 
+            const filteredData = dataHistory.filter(row => {
+                const matchSearch = Object.values(row).some(val => String(val).toLowerCase().includes(searchVal));
+                const matchDate = dateVal ? row.time.includes(dateVal) : true; 
+                return matchSearch && matchDate;
+            });
+            const totalPages = Math.ceil(filteredData.length / rowsPerPage) || 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            document.getElementById('pageInfo').innerText = `Hal ${currentPage} / ${totalPages}`;
+            const startIndex = (currentPage - 1) * rowsPerPage; 
+            const endIndex = startIndex + rowsPerPage;
+            const paginatedData = filteredData.slice(startIndex, endIndex);
+
+            if(paginatedData.length === 0) { 
+                tbody.innerHTML = `<tr><td colspan="21" class="text-center py-10 text-sub italic"><i class="fas fa-folder-open text-3xl mb-3 text-pink-200 block"></i>Data belum tersedia atau tidak ditemukan.</td></tr>`; 
+                return; 
+            }
+
+            tbody.innerHTML = paginatedData.map(row => `
+                <tr class="hover:bg-pink-50 dark:hover:bg-[#2d2d44] transition-colors text-center border-b border-gray-50 dark:border-[#33334d] whitespace-nowrap">
+                    <td class="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400">
+                        ${row.time} <br><span class="text-[9px] text-pink-500">${row.keterangan || ''}</span>
+                    </td>
+                    <td class="px-3 py-3">${getBadgeKondisiPV(row.status_pv)}</td>
+                    <td class="px-3 py-3 text-amber-500 font-bold">${row.iradiasi || '0.0'}</td>
+                    <td class="px-3 py-3 text-orange-500">${row.suhu_panel || '0.0'}</td>
+                    <td class="px-3 py-3 text-pink-500 font-bold">${row.pv_v || '0.00'}</td>
+                    <td class="px-3 py-3 text-pink-500">${row.pv_i || '0.00'}</td>
+                    <td class="px-3 py-3 text-pink-600 font-bold">${row.pv_p || '0.00'}</td>
+                    <td class="px-3 py-3 text-indigo-500 font-bold">${row.pv_p_pot || row.pv_p || '0.0'}</td>
+                    <td class="px-3 py-3 text-purple-600 dark:text-purple-400 font-bold">${row.pv_p_eff || row.pv_p || '0.0'}</td>
+                    <td class="px-3 py-3 text-amber-500 font-bold">${row.bat_v}</td>
+                    <td class="px-3 py-3 text-blue-500">${row.bat_i || '0.00'}</td>
+                    <td class="px-3 py-3 text-purple-500">${row.bat_p || '0.00'}</td>
+                    <td class="px-3 py-3 text-green-500 font-black">${row.soc}</td>
+                    <td class="px-3 py-3 text-red-500 font-bold">${row.suhu}</td>
+                    <td class="px-3 py-3">${row.beban_v}</td>
+                    <td class="px-3 py-3">${row.beban_i || '0.00'}</td>
+                    <td class="px-3 py-3 font-bold ${parseFloat(row.beban_p)>1000?'text-red-500':''}">${row.beban_p}</td>
+                    <td class="px-3 py-3 text-green-600 dark:text-green-400">${row.beban_pf || '0.00'}</td>
+                    <td class="px-3 py-3 text-orange-500 font-bold">${row.pv_e || '0'}</td>
+                    <td class="px-3 py-3 text-yellow-500 font-bold">${row.bat_e || '0'}</td>
+                    <td class="px-3 py-3 text-orange-500 font-bold">${row.beban_e || '0'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateFuzzyTable() {
+            const tbody = document.getElementById('fuzzy-table-body');
+            if(!tbody) return;
+            const searchVal = document.getElementById('searchFuzzyInput').value.toLowerCase(); 
+            const dateVal = document.getElementById('dateFuzzyFilter').value; 
+            const filteredData = fuzzyHistory.filter(row => {
+                const matchSearch = Object.values(row).some(val => String(val).toLowerCase().includes(searchVal));
+                const matchDate = dateVal ? row.time.includes(dateVal) : true; 
+                return matchSearch && matchDate;
+            });
+            const totalPages = Math.ceil(filteredData.length / rowsPerPage) || 1;
+            if (currentFuzzyPage > totalPages) currentFuzzyPage = totalPages;
+            document.getElementById('fuzzyPageInfo').innerText = `Hal ${currentFuzzyPage} / ${totalPages}`;
+            const startIndex = (currentFuzzyPage - 1) * rowsPerPage; 
+            const endIndex = startIndex + rowsPerPage;
+            const paginatedData = filteredData.slice(startIndex, endIndex);
+
+            if(paginatedData.length === 0) { 
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-sub italic">Data histori keputusan MDP/RBC belum tersedia.</td></tr>`; 
+                return; 
+            }
+
+            tbody.innerHTML = paginatedData.map(row => `
+                <tr class="hover:bg-purple-50 dark:hover:bg-[#2d2d44] transition-colors text-center border-b border-gray-50 dark:border-[#33334d] whitespace-nowrap">
+                    <td class="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400">${row.time}</td>
+                    <td class="px-3 py-3 text-main font-bold text-xs">${row.rule}</td>
+                    <td class="px-3 py-3 text-purple-500 font-bold text-[10px]">${row.mode}</td>
+                    <td class="px-3 py-3 text-blue-500 font-bold text-[10px]">${row.level}</td>
+                    <td class="px-3 py-3 text-main text-[10px]">${row.action}</td>
+                    <td class="px-2 py-3 font-bold text-[10px] ${row.r1=='ON'?'text-green-500':'text-gray-400'}">${row.r1}</td>
+                    <td class="px-2 py-3 font-bold text-[10px] ${row.r2=='ON'?'text-green-500':'text-gray-400'}">${row.r2}</td>
+                    <td class="px-2 py-3 font-bold text-[10px] ${row.r3=='ON'?'text-green-500':'text-gray-400'}">${row.r3}</td>
+                    <td class="px-2 py-3 font-bold text-[10px] ${row.r4=='ON'?'text-green-500':'text-gray-400'}">${row.r4}</td>
+                </tr>
+            `).join('');
+        }
+
+        function recordSnapshotToLocal(data) {
+            const formattedTime = data.waktu_update || getExactTime(); 
+            if (dataHistory.length > 0 && dataHistory[0].time === formattedTime) return false;
+
+            const pv_v = parseFloat(data.pv_tegangan || 0).toFixed(2);
+            const pv_i = parseFloat(data.pv_arus || 0).toFixed(2);
+            const pv_p = parseFloat(data.pv_daya || 0).toFixed(2);
+            const pv_e = parseFloat(data.pv_energi || 0).toFixed(2);
+            const bat_v = parseFloat(data.bat_tegangan || 0).toFixed(2);
+            const bat_i = parseFloat(data.bat_arus || 0).toFixed(2);
+            const bat_p = parseFloat(data.bat_daya || 0).toFixed(2);
+            const bat_e = parseFloat(data.bat_energi || 0).toFixed(2);
+            const soc = parseFloat(data.bat_soc || 0).toFixed(2);
+            const suhu = parseFloat(data.suhu_baterai || 0).toFixed(2);
+            const beban_v = parseFloat(data.beban_tegangan || 0).toFixed(2);
+            const beban_i = parseFloat(data.beban_arus || 0).toFixed(2);
+            const beban_p = parseFloat(data.beban_daya || 0).toFixed(2);
+            const beban_e = parseFloat(data.beban_energi || 0).toFixed(2);
+            const beban_pf = parseFloat(data.beban_pf || 0).toFixed(2);
+
+            const status_pv = data.status_pv_kondisi || "Normal";
+            const iradiasi = parseFloat(data.iradiasi || 0).toFixed(1);
+            const suhu_panel = parseFloat(data.suhu_panel || 0).toFixed(1);
+            const pv_p_pot = parseFloat(data.pv_daya_potensi || 0).toFixed(1);
+            const pv_p_eff = parseFloat(data.pv_daya_efektif || data.pv_daya || 0).toFixed(1);
+
+            const syncBadge = document.getElementById('last-update');
+            if (syncBadge) syncBadge.innerText = `Update: ${formattedTime}`;
+
+            // Evaluasi Deteksi Shading & Perlu Maintenance
+            const isShadingCondition = status_pv.includes("Shading") || (parseFloat(iradiasi) >= 200 && parseFloat(pv_p_pot) > 100 && (parseFloat(pv_p) / parseFloat(pv_p_pot)) < 0.35 && !status_pv.includes("Throttling"));
+            if (isShadingCondition) {
+                shadingStreak++;
+                localStorage.setItem('pltsShadingStreak', String(shadingStreak));
+                const prVal = parseFloat(pv_p_pot) > 0 ? ((parseFloat(pv_p) / parseFloat(pv_p_pot)) * 100).toFixed(1) : "0.0";
+                const kategori = shadingStreak >= 3 ? "PERLU MAINTENANCE" : "Partial Shading (Sesaat)";
+                const rekomendasi = shadingStreak >= 3 
+                    ? "Daya PV sangat rendah berturut-turut saat cerah. Bersihkan permukaan panel / cek kabel MC4!" 
+                    : "Bayangan sementara / awan tebal menutup sebagian modul PV.";
+
+                maintHistory.unshift({
+                    time: formattedTime,
+                    kategori,
+                    streak: shadingStreak,
+                    iradiasi,
+                    suhu_panel,
+                    pv_v,
+                    pv_p,
+                    pv_p_pot,
+                    pr: prVal,
+                    rekomendasi
+                });
+                if (maintHistory.length > 1000) maintHistory = maintHistory.slice(0, 1000);
+                localStorage.setItem('pltsMaintenanceHistory', JSON.stringify(maintHistory));
+            } else if (parseFloat(iradiasi) >= 150) {
+                shadingStreak = 0;
+                localStorage.setItem('pltsShadingStreak', '0');
+            }
+
+            const rowData = { 
+                time: formattedTime, status_pv, iradiasi, suhu_panel,
+                pv_v, pv_i, pv_p, pv_p_pot, pv_p_eff, pv_e,
+                bat_v, bat_i, bat_p, bat_e, soc, suhu, 
+                beban_v, beban_i, beban_p, beban_e, beban_pf,
+                keterangan: data.keterangan || "-" 
+            };
+
+            dataHistory.unshift(rowData); 
+            if (dataHistory.length > 2000) dataHistory = dataHistory.slice(0, 2000); 
+            localStorage.setItem('pltsDataHistory', JSON.stringify(dataHistory));
+
+            const tipeSistem = data.tipe_sistem || "MDP";
+            let actionStr = data.proteksi_suhu_aktif 
+                ? "Beban non-prioritas dilepas (Proteksi Suhu)" 
+                : `G: ${iradiasi} W/m² | Tpanel: ${suhu_panel}°C | ${data.keterangan || "-"}`;
+
+            const fuzzyRowData = {
+                time: formattedTime,
+                rule: data.mdp_state_aktual || data.rbc_state || "-",
+                mode: `${tipeSistem} (${status_pv})`,
+                level: data.action_terkini || data.mdp_action_aktual || data.rbc_action || "-",
+                action: actionStr,
+                r1: (data.relay1_status == "ON" || data.relay1_status == "1" || data.relay1_status == 1 || data.relay1_status == true) ? "ON" : "OFF",
+                r2: (data.relay2_status == "ON" || data.relay2_status == "1" || data.relay2_status == 1 || data.relay2_status == true) ? "ON" : "OFF",
+                r3: (data.relay3_status == "ON" || data.relay3_status == "1" || data.relay3_status == 1 || data.relay3_status == true) ? "ON" : "OFF",
+                r4: (data.relay4_status == "ON" || data.relay4_status == "1" || data.relay4_status == 1 || data.relay4_status == true) ? "ON" : "OFF"
+            };
+            fuzzyHistory.unshift(fuzzyRowData);
+            if (fuzzyHistory.length > 2000) fuzzyHistory = fuzzyHistory.slice(0, 2000);
+            localStorage.setItem('pltsFuzzyHistory', JSON.stringify(fuzzyHistory));
+            return true;
+        }
+
+        // AMBIL DATA TERAKHIR DARI NODE /monitoring SAAT DIBUKA AGAR SELALU UP-TO-DATE
+        get(sensorRef).then((snapshot) => {
+            if (snapshot.exists()) {
+                const latestMon = snapshot.val();
+                lastKnownData = latestMon;
+                if (latestMon.waktu_update) {
+                    document.getElementById('last-update').innerText = `Terakhir: ${latestMon.waktu_update}`;
+                    if (dataHistory.length === 0 || dataHistory[0].time < latestMon.waktu_update) {
+                        recordSnapshotToLocal(latestMon);
+                    }
+                }
+                updateTable();
+                updateFuzzyTable();
+            }
+        });
+
+        updateTable();
+        updateFuzzyTable();
+
+        function setDeviceStatus(online) {
+            isDeviceOnline = online; 
+            const statusEl = document.getElementById('status-perangkat'); 
+            const liveDot = document.getElementById('live-indicator-dot');
+            if (online) {
+                if(statusEl.innerText === "OFFLINE") addNotification('online', 'Koneksi Berhasil', 'Sensor PLTS terhubung.', 'fas fa-wifi', 'bg-green-500');
+                statusEl.innerText = "ONLINE"; statusEl.className = "text-xs font-black tracking-wider text-white"; liveDot.className = "w-2 h-2 rounded-full bg-green-300 animate-pulse shadow-[0_0_8px_#86efac]";
+            } else {
+                if(statusEl.innerText === "ONLINE") addNotification('offline', 'Koneksi Terputus', 'Tidak ada data masuk.', 'fas fa-exclamation-triangle', 'bg-red-500');
+                statusEl.innerText = "OFFLINE"; statusEl.className = "text-xs font-black tracking-wider text-white opacity-60"; liveDot.className = "w-2 h-2 rounded-full bg-red-400"; 
+            }
+        }
+
+        function attemptRecordData() {
+            if (!isDeviceOnline || !lastKnownData) return;
+            if (recordSnapshotToLocal(lastKnownData)) {
+                updateTable();
+                updateFuzzyTable();
+            }
+        }
+
+        // LISTENER DETAK JANTUNG (HEARTBEAT)
+        onValue(ref(db, 'status/last_beat'), (snapshot) => {
+            const currentBeat = snapshot.val();
+            if (currentBeat === null) return;
+
+            if (isFirstBeatCheck) {
+                lastBeatValue = currentBeat;
+                isFirstBeatCheck = false;
+                setDeviceStatus(false);
+                return;
+            }
+
+            if (currentBeat !== lastBeatValue) {
+                lastBeatValue = currentBeat;
+                lastBeatTimeLocal = Date.now();
+                setDeviceStatus(true);
+                attemptRecordData();
+            }
+        });
+
+        setInterval(() => { 
+            if (isDeviceOnline && (Date.now() - lastBeatTimeLocal > 25000)) {
+                setDeviceStatus(false); 
+            }
+        }, 5000);
+
+        onValue(sensorRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                lastKnownData = data;
+                if (!isDeviceOnline) return;
+                attemptRecordData();
+            }
+        });
+
+        // FUNGSI REFRESH IFRAME GOOGLE SPREADSHEET
+        const sheetBaseUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSXb5qMXoVG_MDd0_9jVi5YxERKs2J7jU6Rsh2FZxzBp9YnaMiF14_76SW1E3rrd8p_-8qIaMk9SE1L/pubhtml?widget=true&headers=false";
+        function refreshIframe() {
+            const iframe = document.getElementById('google-sheet-iframe');
+            if (iframe) iframe.src = sheetBaseUrl + "&timestamp=" + new Date().getTime();
+        }
+        setInterval(refreshIframe, 60000);
+
+        // EVENT LISTENER PENCARIAN, PAGINATION, REFRESH & EKSPOR CSV
+        document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; updateTable(); });
+        document.getElementById('dateFilter').addEventListener('change', () => { currentPage = 1; updateTable(); });
+        document.getElementById('prevPageBtn').addEventListener('click', () => { if (currentPage > 1) { currentPage--; updateTable(); } });
+        document.getElementById('nextPageBtn').addEventListener('click', () => { 
+            const searchVal = document.getElementById('searchInput').value.toLowerCase(); const dateVal = document.getElementById('dateFilter').value; 
+            const filteredData = dataHistory.filter(row => { const matchSearch = Object.values(row).some(val => String(val).toLowerCase().includes(searchVal)); const matchDate = dateVal ? row.time.includes(dateVal) : true; return matchSearch && matchDate; });
+            const totalPages = Math.ceil(filteredData.length / rowsPerPage) || 1; if (currentPage < totalPages) { currentPage++; updateTable(); }
+        });
+
+        document.getElementById('searchFuzzyInput').addEventListener('input', () => { currentFuzzyPage = 1; updateFuzzyTable(); });
+        document.getElementById('dateFuzzyFilter').addEventListener('change', () => { currentFuzzyPage = 1; updateFuzzyTable(); });
+        document.getElementById('prevFuzzyPageBtn').addEventListener('click', () => { if (currentFuzzyPage > 1) { currentFuzzyPage--; updateFuzzyTable(); } });
+        document.getElementById('nextFuzzyPageBtn').addEventListener('click', () => { 
+            const searchVal = document.getElementById('searchFuzzyInput').value.toLowerCase(); const dateVal = document.getElementById('dateFuzzyFilter').value; 
+            const filteredData = fuzzyHistory.filter(row => { const matchSearch = Object.values(row).some(val => String(val).toLowerCase().includes(searchVal)); const matchDate = dateVal ? row.time.includes(dateVal) : true; return matchSearch && matchDate; });
+            const totalPages = Math.ceil(filteredData.length / rowsPerPage) || 1; if (currentFuzzyPage < totalPages) { currentFuzzyPage++; updateFuzzyTable(); }
+        });
+
+        document.getElementById('refreshBtn').addEventListener('click', function() {
+            const icon = this.querySelector('i'); icon.classList.add('fa-spin'); setTimeout(() => { icon.classList.remove('fa-spin'); }, 1000);
+            document.getElementById('searchInput').value = ''; document.getElementById('dateFilter').value = ''; currentPage = 1; updateTable(); 
+            document.getElementById('searchFuzzyInput').value = ''; document.getElementById('dateFuzzyFilter').value = ''; currentFuzzyPage = 1; updateFuzzyTable(); 
+            refreshIframe();
+        });
+
+        const deleteModal = document.getElementById('deleteModal'); const deleteModalContent = document.getElementById('deleteModalContent');
+        document.getElementById('clearDataBtn').addEventListener('click', () => { deleteModal.classList.remove('hidden'); setTimeout(() => { deleteModalContent.classList.replace('scale-95', 'scale-100'); }, 10); });
+        document.getElementById('cancelDeleteBtn').addEventListener('click', () => { deleteModalContent.classList.replace('scale-100', 'scale-95'); setTimeout(() => { deleteModal.classList.add('hidden'); }, 300); });
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+            dataHistory = []; localStorage.removeItem('pltsDataHistory'); currentPage = 1; updateTable();
+            deleteModalContent.classList.replace('scale-100', 'scale-95'); setTimeout(() => { deleteModal.classList.add('hidden'); }, 300);
+        });
+
+        const deleteFuzzyModal = document.getElementById('deleteFuzzyModal'); const deleteFuzzyModalContent = document.getElementById('deleteFuzzyModalContent');
+        document.getElementById('clearFuzzyBtn').addEventListener('click', () => { deleteFuzzyModal.classList.remove('hidden'); setTimeout(() => { deleteFuzzyModalContent.classList.replace('scale-95', 'scale-100'); }, 10); });
+        document.getElementById('cancelFuzzyDeleteBtn').addEventListener('click', () => { deleteFuzzyModalContent.classList.replace('scale-100', 'scale-95'); setTimeout(() => { deleteFuzzyModal.classList.add('hidden'); }, 300); });
+        document.getElementById('confirmFuzzyDeleteBtn').addEventListener('click', () => {
+            fuzzyHistory = []; localStorage.removeItem('pltsFuzzyHistory'); currentFuzzyPage = 1; updateFuzzyTable();
+            deleteFuzzyModalContent.classList.replace('scale-100', 'scale-95'); setTimeout(() => { deleteFuzzyModal.classList.add('hidden'); }, 300);
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            if(dataHistory.length === 0) return alert("Belum ada data sensor untuk diekspor.");
+            let csv = 'Waktu,Keterangan Pemicu,Kondisi PV,Iradiasi (W/m2),Suhu Panel (C),Vpv (V),Ipv (A),Ppv Aktual (W),Ppv Potensi (W),Ppv Efektif (W),V Bat (V),I Bat (A),P Bat (W),E Bat (Wh),SOC (%),Suhu Bat (C),V Beban (V),I Beban (A),P Beban (W),E Beban (Wh),PF Beban,E PV (Wh)\n';
+            dataHistory.forEach(row => { 
+                csv += `"${row.time}","${row.keterangan || "-"}","${row.status_pv || "Normal"}",${row.iradiasi || 0},${row.suhu_panel || 0},${row.pv_v || 0},${row.pv_i || 0},${row.pv_p || 0},${row.pv_p_pot || 0},${row.pv_p_eff || row.pv_p || 0},${row.bat_v},${row.bat_i || 0},${row.bat_p || 0},${row.bat_e || 0},${row.soc},${row.suhu},${row.beban_v},${row.beban_i || 0},${row.beban_p},${row.beban_e || 0},${row.beban_pf || 0},${row.pv_e || 0}\n`; 
+            });
+            const a = document.createElement('a'); a.setAttribute('href', window.URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }))); a.setAttribute('download', 'Data_Sensor_PLTS_Tabel.csv'); document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        });
+
+        document.getElementById('exportFuzzyBtn').addEventListener('click', () => {
+            if(fuzzyHistory.length === 0) return alert("Belum ada data keputusan untuk diekspor.");
+            let csv = 'Waktu,State Aktual,Sistem & Kondisi PV,Keputusan Action,Detail Lingkungan & Pemicu,Relay 1,Relay 2,Relay 3,Relay 4\n';
+            fuzzyHistory.forEach(row => { 
+                csv += `"${row.time}","${row.rule}","${row.mode}","${row.level}","${row.action}",${row.r1},${row.r2},${row.r3},${row.r4}\n`; 
+            });
+            const a = document.createElement('a'); a.setAttribute('href', window.URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }))); a.setAttribute('download', 'Data_Keputusan_MDP_RBC_PLTS.csv'); document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        });
+    </script>
+</body>
+</html>
